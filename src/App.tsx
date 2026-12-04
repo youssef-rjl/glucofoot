@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { usePersistentState, todayISO } from './store';
+import { usePersistentState, todayISO, EMPTY_STATE } from './store';
 import { buildDemoState } from './data/demo';
 import Today from './components/Today';
 import Foot from './components/Foot';
@@ -32,6 +32,11 @@ export default function App() {
         <div className="brand">
           <span className="logo">GF</span> GlucoFoot
           {state.demo && <span className="demo-chip">Synthetic demo data</span>}
+          {state.demo && (
+            <button className="exit-demo" onClick={() => confirm('Leave the demo and start with an empty app? Demo data will be removed from this device.') && update(() => EMPTY_STATE)}>
+              Exit demo
+            </button>
+          )}
         </div>
         <SafetyBanner />
       </header>

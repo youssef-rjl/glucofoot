@@ -105,3 +105,4 @@ label.check { display: flex; gap: 8px; align-items: center; } label.check input 
   .rule-id { border: 0; padding: 0; }
   h3 { break-after: avoid; }
 }
+.exit-demo { margin-left: auto; min-height: 30px; padding: 2px 10px; font-size: .78rem; }
