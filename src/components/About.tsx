@@ -2,14 +2,15 @@ import type { AppState, Settings } from '../types';
 import { RULES } from '../logic/rules';
 import { SOURCES } from '../logic/sources';
 import { buildDemoState } from '../data/demo';
-import { EMPTY_STATE, todayISO } from '../store';
+import { todayISO } from '../store';
 
 interface Props {
   state: AppState;
   update: (fn: (s: AppState) => AppState) => void;
+  onResetAll: () => void;
 }
 
-export default function About({ state, update }: Props) {
+export default function About({ state, update, onResetAll }: Props) {
   const set = (p: Partial<Settings>) => update((s) => ({ ...s, settings: { ...s.settings, ...p } }));
   return (
     <section>
@@ -23,7 +24,7 @@ export default function About({ state, update }: Props) {
 
       <h2>Who can see your data</h2>
       <div className="card">
-        <p>Everything stays on this device (browser storage). There is no account and no server. Only you decide to show or send the doctor summary. Framework considered: Tunisian law 2004-63 on personal data protection; telemedicine decree 2022-318 (for a future tele-expertise version, access would be limited to the treating team, with consent).</p>
+        <p>Everything stays on this device (browser storage). There is no account and no server. Only you decide what to send to your doctor (tab “My doctor”), after giving consent, and you can withdraw it at any time. Framework considered: Tunisian law 2004-63 on personal data protection; telemedicine decree 2022-318 (for a future tele-expertise version, access would be limited to the treating team, with consent).</p>
       </div>
 
       <h2>My glucose targets</h2>
@@ -45,8 +46,8 @@ export default function About({ state, update }: Props) {
 
       <h2>Demo</h2>
       <div className="row wrap">
-        <button onClick={() => confirm('Replace all data with the synthetic demo?') && update(() => buildDemoState(todayISO()))}>Load synthetic demo data</button>
-        <button onClick={() => confirm('Delete all data on this device?') && update(() => EMPTY_STATE)}>Delete all my data</button>
+        <button onClick={() => confirm('Replace all data with the synthetic demo?') && (onResetAll(), update(() => buildDemoState(todayISO())))}>Load synthetic demo data</button>
+        <button onClick={() => confirm('Delete all data on this device, including items shared with the doctor?') && onResetAll()}>Delete all my data</button>
       </div>
       <p className="muted small">GlucoFoot v0.1, HackNHeal 2026 prototype. Not a medical device.</p>
     </section>

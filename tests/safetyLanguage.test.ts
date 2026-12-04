@@ -5,6 +5,7 @@ import { buildSummary } from '../src/logic/summary';
 import { evaluateMeal, evaluateReading } from '../src/logic/rules';
 import { evaluateFootCheck, OUTCOME_TEXT } from '../src/logic/footCheck';
 import { FOODS } from '../src/data/foods';
+import { preMealCheck, PRE_MEAL_DISCLAIMER } from '../src/logic/preMeal';
 import type { AppState, Answer, FootCheck, FootPhoto } from '../src/types';
 
 export const BANNED: RegExp[] = [
@@ -35,6 +36,12 @@ function allMessages(): string[] {
         msgs.push(...evaluateFootCheck(c).findings.map((f) => f.message));
       }
   for (const o of Object.values(OUTCOME_TEXT)) msgs.push(o.title, o.body);
+  const seed = buildSeed('2026-12-04');
+  msgs.push(PRE_MEAL_DISCLAIMER);
+  for (const f of FOODS)
+    for (const g of [undefined, 'salade_tn', 'the_sucre'])
+      for (const hist of [seed, { meals: [], readings: [] }])
+        msgs.push(...preMealCheck({ id: 'd', label: 'lunch', time: '2026-12-04T13:00', items: [{ foodId: f.id, portion: 'large' }, ...(g ? [{ foodId: g, portion: 'small' as const }] : [])] }, hist.meals, hist.readings, s).map((x) => x.message));
   const state: AppState = { version: 1, settings: s, ...buildSeed('2026-12-04'), footChecks: [], demo: true };
   const sum = buildSummary(state, '2026-12-04');
   msgs.push(...sum.allFindings.map((f) => f.message), ...sum.questions.map((q) => q.text));

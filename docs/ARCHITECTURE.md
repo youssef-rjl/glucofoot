@@ -54,6 +54,12 @@ flowchart LR
 
 There is no "normal", "healthy" or risk grade at any level.
 
+## 3b. Patient ↔ doctor connection (simulated)
+- The patient presses **Send** on a foot check or a 7-day summary, after giving consent once. A frozen copy (only the chosen period) goes into a shared channel ([src/logic/sharing.ts](../src/logic/sharing.ts)).
+- The clinician view (`?role=doctor`, [DoctorApp.tsx](../src/components/DoctorApp.tsx)) reads that channel only. It lists items **by date, never by computed urgency**. The doctor can mark an item reviewed and write a reply.
+- In this prototype the channel is browser storage shared by two tabs, kept in sync live by the `storage` event. **In production** it would be an authorised tele-expertise platform (decree 2022-318) with authentication, encryption, audit log and delivery status.
+- **Why no automatic urgent alert:** deciding urgency from a photo is autonomous triage. An unvalidated model could also miss a case while the patient believes the doctor was alerted. The patient decides to send, and every send screen states that this is not an emergency service.
+
 ## 4. Data protection and access (Tunisian law 2004-63; telemedicine decree 2022-318)
 
 | Who | Access in this prototype | In a future connected version (not built) |

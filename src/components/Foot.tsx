@@ -1,14 +1,19 @@
+import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { Answer, AppState, ComparisonResult, FootCheck, FootPhoto, FootSide } from '../types';
 import { evaluateFootCheck, OUTCOME_TEXT, SIDE_LABEL, SIDES, SYMPTOMS } from '../logic/footCheck';
 import { QUALITY_REASON_TEXT, QC } from '../logic/imageQuality';
 import { compareWithPrevious, FOOT_PATH, loadFile, processImage, syntheticFoot, TOES, type SyntheticVariant } from '../logic/imageTools';
-import { todayISO, uid } from '../store';
+import { nowLocal, todayISO, uid } from '../store';
+import type { Channel } from '../logic/sharing';
+import SendToDoctor from './SendToDoctor';
 import { FindingList } from './common';
 
 interface Props {
   state: AppState;
   update: (fn: (s: AppState) => AppState) => void;
+  channel: Channel;
+  setChannel: (fn: (c: Channel) => Channel) => void;
 }
 
 export function GhostOutline({ mirror }: { mirror?: boolean }) {
@@ -141,7 +146,7 @@ function PhotoSlot({ side, photo, cmp, onPhoto, demo }: { side: FootSide; photo?
   );
 }
 
-function ResultCard({ check }: { check: FootCheck }) {
+export function ResultCard({ check, children }: { check: FootCheck; children?: React.ReactNode }) {
   const { outcome, findings } = evaluateFootCheck(check);
   const t = OUTCOME_TEXT[outcome];
   return (
@@ -149,11 +154,12 @@ function ResultCard({ check }: { check: FootCheck }) {
       <h3>{t.title}</h3>
       <p>{t.body}</p>
       <FindingList findings={findings} />
+      {children}
     </div>
   );
 }
 
-export default function Foot({ state, update }: Props) {
+export default function Foot({ state, update, channel, setChannel }: Props) {
   const today = todayISO();
   const existing = state.footChecks.find((c) => c.date === today);
   const [draft, setDraft] = useState<FootCheck>(() => existing ?? { id: uid(), date: today, time: '', photos: {}, comparisons: {}, symptoms: {} });
@@ -205,7 +211,18 @@ export default function Foot({ state, update }: Props) {
       <div className="row big">
         <button className="primary" onClick={save}>{saved ? 'Saved ✓' : 'Save today\'s check'}</button>
       </div>
-      {saved && <ResultCard check={draft} />}
+      {saved && (
+        <ResultCard check={draft}>
+          <SendToDoctor
+            key={draft.id + draft.time}
+            channel={channel}
+            setChannel={setChannel}
+            highlight={evaluateFootCheck(draft).outcome !== 'no_change_detected' && evaluateFootCheck(draft).outcome !== 'baseline'}
+            label="Send this foot check to my doctor"
+            build={(note) => ({ id: uid(), type: 'foot_check', sentAt: nowLocal(), patient: state.settings.pseudonym, note, footCheck: draft, status: 'sent', replies: [] })}
+          />
+        </ResultCard>
+      )}
 
       <h3>History</h3>
       {!history.length && <p className="muted">No check yet.</p>}

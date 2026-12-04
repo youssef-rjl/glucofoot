@@ -106,3 +106,19 @@ label.check { display: flex; gap: 8px; align-items: center; } label.check input 
   h3 { break-after: avoid; }
 }
 .exit-demo { margin-left: auto; min-height: 30px; padding: 2px 10px; font-size: .78rem; }
+.tabs { grid-template-columns: repeat(5, 1fr); }
+.tabs button { position: relative; font-size: .68rem; }
+.badge { position: absolute; top: 4px; right: 18%; background: var(--doc); color: #fff; font-style: normal; font-size: .65rem; border-radius: 999px; padding: 1px 6px; }
+button.wide { width: 100%; margin-top: 10px; }
+.sent { background: #e7f4ec; border-color: #bfe0cc; }
+.premeal { border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 6px; }
+.premeal h4 { margin: 6px 0; }
+.consent { align-items: flex-start !important; font-size: .85rem; }
+.tag.ok { background: #e7f4ec; color: var(--ok); }
+.reply { background: var(--brand-2); padding: 8px 10px; border-radius: 10px; font-size: .9rem; }
+.logo.doc { background: #6a3d9a; }
+.inbox { cursor: pointer; }
+.inbox.sent { border-left: 5px solid #6a3d9a; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #6a3d9a; display: inline-block; }
+.thumbs.big canvas { width: 160px; height: 213px; }
+.doctor .app, .app.doctor { padding-bottom: 20px; }

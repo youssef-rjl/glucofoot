@@ -37,3 +37,44 @@ export const nowLocal = () => {
   const d = new Date();
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 };
+
+// ---------- Simulated patient <-> doctor connection ----------
+// Both views read/write one shared channel in this browser's storage; the 'storage' event keeps
+// two open tabs in sync live. Production would use an authorised tele-expertise platform instead.
+import { EMPTY_CHANNEL, type Channel } from './logic/sharing';
+
+const CHANNEL_KEY = 'glucofoot.channel.v1';
+
+export function loadChannel(): Channel {
+  try {
+    const raw = localStorage.getItem(CHANNEL_KEY);
+    if (raw) return { ...EMPTY_CHANNEL, ...JSON.parse(raw) };
+  } catch {
+    /* ignore */
+  }
+  return EMPTY_CHANNEL;
+}
+
+export function useChannel(): [Channel, (fn: (c: Channel) => Channel) => void] {
+  const [channel, setChannel] = useState<Channel>(loadChannel);
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => { if (e.key === CHANNEL_KEY) setChannel(loadChannel()); };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+  const update = (fn: (c: Channel) => Channel) =>
+    setChannel((c) => {
+      const next = fn(c);
+      try {
+        localStorage.setItem(CHANNEL_KEY, JSON.stringify(next));
+      } catch {
+        alert('Storage is full on this device.');
+      }
+      return next;
+    });
+  return [channel, update];
+}
+
+export function resetChannel() {
+  localStorage.removeItem(CHANNEL_KEY);
+}

@@ -12,9 +12,10 @@ It **never diagnoses, never judges urgency, never reassures and never changes tr
 
 ```bash
 npm install
-npm test          # 58 automated tests: rules, image quality, comparison, safety language, summary
+npm test          # 70 automated tests: rules, image quality, comparison, before-you-eat, sharing/consent, safety language, summary
 npm run demo      # opens the app with the synthetic demo patient loaded (http://localhost:5173/?demo=1)
 npm run build     # static PWA in dist/ (deployable on any static host)
+# Clinician view: open http://localhost:5173/?role=doctor in a second tab
 ```
 
 Requirements: Node 20+. No backend, no API key, no account.
@@ -26,6 +27,8 @@ Requirements: Node 20+. No backend, no API key, no account.
 | Meals and glucose | Logs Tunisian meals (couscous, khobz, tabouna, mloukhia, lablabi…) with portion; logs glucose with time and moment (fasting / before meal / 2 h after) plus optional context (activity, stress) | Composition cues (vegetables, fibre, protein/legumes, carb base), observations and cross-day patterns from **numbered rules** with ADA 2026 sources. Untimed readings are kept but **not interpreted** |
 | Daily foot check | Once a day: photo of each sole with a **ghost-outline guide**, then a 4-item checklist (redness/warmth, swelling, skin break, pain/numbness) | Photo **quality gate** (light, blur), **day-to-day comparison** with a transparent difference heatmap, outcome among: *show your doctor* / *uncertain* / *baseline saved* / *no change detected by this tool (does not replace examination)* |
 | Doctor summary | Taps "Print / save as PDF" | Questions for the consultation, glucose table, patterns, meals, foot-check history with images, and the list of rules and sources used |
+| Before you eat | Composes a meal before eating | "In your log, 3 of 3 similar meals were followed by a 2 h reading at or above your target; meals with vegetables/legumes: 0 of 4", plus ADA options to discuss. **Never "eat / don't eat"** |
+| My doctor (patient) ↔ Clinician view | Gives consent, then chooses to send a foot check or a 7-day summary | The doctor (open `?role=doctor`) sees only what was sent, marks it reviewed and replies; the patient sees the reply. Withdrawing consent removes everything. **Simulated connection** (two tabs of one browser) |
 
 ## Design principles
 1. **Deterministic rules for medical logic** ([src/logic/rules.ts](src/logic/rules.ts), [src/logic/footCheck.ts](src/logic/footCheck.ts)). Each output has a rule ID linked to a source ([src/logic/sources.ts](src/logic/sources.ts)).

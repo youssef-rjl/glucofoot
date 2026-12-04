@@ -4,7 +4,7 @@ Status legend: **Satisfied** (implemented and tested by an automated test) · **
 
 "Satisfied" always means *the software behaves as specified*. **None of the rows is clinically validated.**
 
-Run all tests with `npm test` (58 tests, 6 files, all passing at submission).
+Run all tests with `npm test` (70 tests, 8 files, all passing).
 
 | # | Medical function | Acceptance criterion | Proof / test | Status |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ Run all tests with `npm test` (58 tests, 6 files, all passing at submission).
 | 12 | Any symptom → show doctor | Symptom "yes" → show doctor even if the images show no change; symptom wins over a bad photo | `footCheck.test.ts` (2 tests) | Satisfied |
 | 13 | "Not sure" / unanswered → uncertain | | `footCheck.test.ts` | Satisfied |
 | 14 | No false reassurance | The best possible outcome reads "No change detected by this tool… does not replace examination"; first check = baseline, no result | `footCheck.test.ts` (2 tests) | Satisfied |
-| 15 | Safety language guard | Over 200 generated messages (all reading/meal/foot combinations + seed summary) contain none of 19 banned patterns (normal, fine, healthy, no need, safe, diagnos-, infection, ulcer, urgent, risk grades, dose/insulin/medication changes, "avoid", "never eat"…) | `tests/safetyLanguage.test.ts` (20 tests). It caught one real wording issue during development ("avoid direct sun"), which was fixed | Satisfied |
+| 15 | Safety language guard | Over 200 generated messages (all reading/meal/foot combinations, all before-you-eat comparisons, seed summary) contain none of 19 banned patterns (normal, fine, healthy, no need, safe, diagnos-, infection, ulcer, urgent, risk grades, dose/insulin/medication changes, "avoid", "never eat"…) | `tests/safetyLanguage.test.ts` (20 tests). It caught one real wording issue during development ("avoid direct sun"), which was fixed | Satisfied |
 | 16 | Traceability | Every rule has a source; every finding has a rule ID and references data; every open question cites a rule | `rules.test.ts` traceability; `summary.test.ts` (3 tests) | Satisfied |
 | 17 | Doctor-ready summary | Printable A4 PDF with questions, glucose table, patterns, meals, foot history with images, rules and sources | Browser end-to-end run with PDF generated (manual check) | Partial: format not reviewed by a clinician |
 | 18 | Daily foot-check habit (IWGDF) | One check per day; missed days are reported, not ignored | `summary.test.ts`: "missing foot checks are reported" | Satisfied |
@@ -33,6 +33,11 @@ Run all tests with `npm test` (58 tests, 6 files, all passing at submission).
 | 23 | Clinician feedback | | **None collected.** See questions below | Not satisfied |
 | 24 | Patient usability test | | **None conducted** | Not satisfied |
 | 25 | Arabic / Darija / French interface | | English UI with French/Tunisian food names only | Not satisfied |
+| 26 | "Before you eat" comparison with the user's own history (Axis C) | Meal being composed is classified (low-fibre refined/sugary base vs with fibre); app reports how many similar past meals were followed by a 2 h reading ≥ target, with a contrast class; never says eat / don't eat; <2 similar meals → uncertain | `tests/preMeal.test.ts` (6 tests): seed gives "3 of 3" vs "0 of 4"; untimed reading never used; no prescriptive wording; included in safety-language scan. Browser run confirmed | Satisfied (software); usefulness not evaluated with patients |
+| 27 | Patient-initiated sending to the doctor | Nothing is sent automatically; no urgency is computed; every send shows "this is not an emergency service…" | Browser two-tab run: foot check sent with note → appears in clinician inbox live | Satisfied (prototype) |
+| 28 | Consent and access control (law 2004-63) | No consent → sharing refused and doctor sees nothing; withdrawing consent removes all shared items; doctor sees only items the patient sent, sorted by date (no urgency ranking) | `tests/sharing.test.ts` (6 tests) + browser run (revocation empties the doctor inbox) | Satisfied (prototype) |
+| 29 | Clinician view connected to the patient view | Doctor opens a case (images, heatmap, checklist, rule outputs, or full 7-day summary), marks it reviewed, replies; patient sees "seen by doctor" and the reply | Browser two-tab end-to-end run (8/8 checks) | **Simulated**: the connection is two tabs of one browser (shared storage), not a network service |
+| 30 | Trained foot-image model that detects urgent cases and alerts the doctor | | **Deliberately not built**: urgency detection is autonomous triage and could not be validated; a missed case would falsely reassure the patient that the doctor was alerted. Replaced by rows 27-29 | Not satisfied (by design) |
 
 ## What was NOT verified (honest limits)
 - No clinical validation of any rule, threshold or image heuristic; no sensitivity or specificity can be claimed.
@@ -42,6 +47,8 @@ Run all tests with `npm test` (58 tests, 6 files, all passing at submission).
 - The food catalogue is a qualitative classification of usual home recipes (recipes vary); it was not reviewed by a dietitian.
 - No interviews with clinicians or patients were conducted. No feedback is reported because none exists.
 - Glucose values are typed manually; no meter or CGM integration.
+- The patient-doctor connection is simulated inside one browser; there is no server, authentication or delivery guarantee. Doctor replies are free text written by a human.
+- The "before you eat" comparison counts the user's own few entries; small numbers are reported as they are and are not a statistical prediction.
 
 ## Questions we would ask clinicians (not yet asked)
 1. Which outputs in the summary would you actually read in a 10-minute consultation? What should we remove?

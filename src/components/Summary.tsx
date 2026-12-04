@@ -10,9 +10,9 @@ import { FindingList, KIND_LABEL } from './common';
 import { Heatmap } from './Foot';
 import { PlateCues } from './Today';
 
-export default function Summary({ state }: { state: AppState }) {
+export default function Summary({ state, to }: { state: AppState; to?: string }) {
   const [days, setDays] = useState(7);
-  const s = buildSummary(state, todayISO(), days);
+  const s = buildSummary(state, to ?? todayISO(), days);
   const usedRules = [...new Set(s.allFindings.map((f) => f.ruleId))].sort();
   const fById = (id: string) => s.readingFindings.filter((f) => f.refs.readingIds?.includes(id));
   return (
