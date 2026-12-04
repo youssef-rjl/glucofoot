@@ -122,3 +122,33 @@ button.wide { width: 100%; margin-top: 10px; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: #6a3d9a; display: inline-block; }
 .thumbs.big canvas { width: 160px; height: 213px; }
 .doctor .app, .app.doctor { padding-bottom: 20px; }
+.spacer { flex: 1; }
+.exit-demo { margin-left: 0; }
+.chooser { max-width: 460px; margin: 0 auto; padding: 40px 18px; display: flex; flex-direction: column; gap: 14px; text-align: center; min-height: 100vh; justify-content: center; }
+.brand.big { font-size: 2rem; justify-content: center; }
+.role-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px; border-radius: 18px; border: 2px solid var(--brand); background: #fff; }
+.role-card.doc { border-color: #6a3d9a; }
+.role-card b { font-size: 1.2rem; }
+.role-icon { font-size: 2.6rem; }
+.risk { margin: 8px 14px 0; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: #e7f4ec; }
+.risk.r-moderate { background: var(--unc-bg); border-color: #f0d28a; }
+.risk.r-high { background: var(--doc-bg); border-color: #f1b0aa; color: var(--doc); }
+.risk-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; }
+.verdict { margin-top: 12px; }
+.v-head { display: flex; gap: 10px; align-items: center; }
+.v-icon { font-size: 2rem; }
+.v-eat { background: #e7f4ec; border-color: #bfe0cc; }
+.v-moderate { background: var(--unc-bg); border-color: #f0d28a; }
+.v-avoid { background: var(--doc-bg); border-color: #f1b0aa; }
+.better { list-style: none; padding: 0; }
+.better li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,.06); }
+.better button { min-height: 34px; padding: 4px 12px; }
+.rec { cursor: pointer; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.two .card { margin: 0; } .two ul { padding-left: 18px; margin: 0; }
+.tabs { grid-template-columns: repeat(6, 1fr); }
+.tabs button { font-size: .66rem; }
+.lvl { font-weight: 700; font-size: .72rem; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; }
+.l-high { background: var(--doc); color: #fff; } .l-moderate { background: #e0a100; color: #fff; } .l-low { background: #9bb3ba; color: #fff; }
+.inbox.al-high { border-left: 6px solid var(--doc); } .inbox.al-moderate { border-left: 6px solid #e0a100; }
+.card.al-high { background: var(--doc-bg); } .card.al-moderate { background: var(--unc-bg); }

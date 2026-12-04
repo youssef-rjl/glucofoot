@@ -31,9 +31,6 @@ export const RULES: Record<string, RuleDef> = {
   'F-CMP-03': { id: 'F-CMP-03', title: 'No change detected by the tool (does not replace examination)', sourceId: 'TOOL_CMP' },
   'F-PHOTO-01': { id: 'F-PHOTO-01', title: 'No usable photo for a foot in this check', sourceId: 'IWGDF_PREVENTION' },
   'F-DAILY-01': { id: 'F-DAILY-01', title: 'Days without a foot check in the period', sourceId: 'IWGDF_PREVENTION' },
-  'P-PRE-01': { id: 'P-PRE-01', title: 'Before-you-eat comparison with similar meals in the personal log', sourceId: 'ADA_NUTRITION' },
-  'P-PRE-02': { id: 'P-PRE-02', title: 'Not enough similar meals with a 2-hour reading to compare', sourceId: 'ADA_DATA' },
-  'P-PRE-03': { id: 'P-PRE-03', title: 'Meal-composition options highlighted by the ADA Standards (to discuss)', sourceId: 'ADA_NUTRITION' },
 };
 
 export const CONTEXT_LABEL: Record<string, string> = {

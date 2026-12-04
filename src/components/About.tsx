@@ -14,17 +14,17 @@ export default function About({ state, update, onResetAll }: Props) {
   const set = (p: Partial<Settings>) => update((s) => ({ ...s, settings: { ...s.settings, ...p } }));
   return (
     <section>
-      <h2>Safety: what this tool does and does not do</h2>
+      <h2>How GlucoFoot works</h2>
       <div className="card">
-        <p><b>Does:</b> organise your meals, glucose readings and daily foot checks; explain observations with fixed, numbered rules and their sources; prepare a summary for your doctor.</p>
-        <p><b>Does not:</b> diagnose, judge urgency, tell you that your foot is without problems, or change any medicine or dose. When data are missing or a photo is unusable, it says <i>“uncertain, please show your doctor”</i> instead of guessing.</p>
-        <p><b>Image checks</b> (photo quality, day-to-day colour comparison) are engineering heuristics tested on synthetic images only. They are <b>not clinically validated</b>.</p>
-        <p><b>No AI-generated text:</b> every sentence shown comes from a written rule template.</p>
+        <p><b>Meal AI:</b> a model that runs on your phone. It remembers your past meals and the glucose measured 2 hours after them, retrieves the most similar ones for a new meal, predicts your 2-hour glucose and tells you whether to eat it, eat less, or choose a better option.</p>
+        <p><b>Risk agent:</b> after every entry it checks your glucose (very low or very high values, repeated high values) and your foot checks (wound, redness, swelling, change on the photo). When it finds a moderate or high risk, it <b>alerts your doctor automatically</b>.</p>
+        <p><b>Rules:</b> the observations in the Log and Foot tabs come from numbered rules with their sources (ADA 2026, IWGDF 2023).</p>
+        <p className="muted small">Prototype for HackNHeal 2026, with synthetic data. The models are not clinically validated. If you feel unwell, contact your doctor or emergency services directly.</p>
       </div>
 
       <h2>Who can see your data</h2>
       <div className="card">
-        <p>Everything stays on this device (browser storage). There is no account and no server. Only you decide what to send to your doctor (tab “My doctor”), after giving consent, and you can withdraw it at any time. Framework considered: Tunisian law 2004-63 on personal data protection; telemedicine decree 2022-318 (for a future tele-expertise version, access would be limited to the treating team, with consent).</p>
+        <p>Everything stays on this device (browser storage). There is no account and no server. Your doctor receives the risk agent's alerts automatically (you can turn this off below) and the cases you choose to send. Patient and doctor are connected on this device in this prototype. Framework considered: Tunisian law 2004-63 on personal data protection; telemedicine decree 2022-318 (for a future tele-expertise version, access would be limited to the treating team, with consent).</p>
       </div>
 
       <h2>My glucose targets</h2>
@@ -34,6 +34,7 @@ export default function About({ state, update, onResetAll }: Props) {
         <label>Fasting / before meal, maximum <input type="number" value={state.settings.fastingMax} onChange={(e) => set({ fastingMax: Number(e.target.value) })} /></label>
         <label>2 h after meal, below <input type="number" value={state.settings.postMealMax} onChange={(e) => set({ postMealMax: Number(e.target.value) })} /></label>
         <label className="check"><input type="checkbox" checked={state.settings.targetSource === 'doctor'} onChange={(e) => set({ targetSource: e.target.checked ? 'doctor' : 'ada_default' })} /> These targets were set by my doctor</label>
+        <label className="check"><input type="checkbox" checked={state.settings.autoAlert !== false} onChange={(e) => set({ autoAlert: e.target.checked })} /> Risk agent: alert my doctor automatically</label>
         <label>Name shown on the summary <input value={state.settings.pseudonym} onChange={(e) => set({ pseudonym: e.target.value })} /></label>
       </div>
 

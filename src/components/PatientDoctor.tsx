@@ -34,19 +34,18 @@ export default function PatientDoctor({ state, channel, setChannel }: Props) {
         label="Send my 7-day summary to my doctor"
         build={(note) => ({ id: uid(), type: 'summary', sentAt: nowLocal(), patient: state.settings.pseudonym, note, snapshot: summarySnapshot(state, from, to), snapshotTo: to, status: 'sent', replies: [] })}
       />
-      <h3>Sent</h3>
+      <h3>Sent to your doctor</h3>
       {!items.length && <p className="muted">Nothing sent yet.</p>}
       <ul className="history">
         {items.map((i) => (
           <li key={i.id} className="card">
-            <b>{i.type === 'foot_check' ? `Foot check ${i.footCheck?.date}` : `Summary to ${i.snapshotTo}`}</b> · sent {i.sentAt.replace('T', ' ')} ·{' '}
+            <b>{i.alert ? `🛡️ Automatic alert (${i.alert.level}): ${i.alert.signals.map((x) => x.title).join(' · ')}` : i.type === 'foot_check' ? `Foot check ${i.footCheck?.date}` : `Summary to ${i.snapshotTo}`}</b> · sent {i.sentAt.replace('T', ' ')} ·{' '}
             <span className={i.status === 'reviewed' ? 'tag ok' : 'tag'}>{i.status === 'reviewed' ? `seen by doctor ${i.reviewedAt?.replace('T', ' ')}` : 'not yet seen'}</span>
             {i.note && <p className="small">You wrote: “{i.note}”</p>}
             {i.replies.map((r, k) => <p key={k} className="reply"><b>Doctor ({r.at.replace('T', ' ')}):</b> {r.text}</p>)}
           </li>
         ))}
       </ul>
-      <p className="small"><a href="?role=doctor" target="_blank" rel="noopener">Open the clinician view (simulated) in a new tab ↗</a></p>
     </section>
   );
 }

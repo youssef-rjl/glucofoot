@@ -79,6 +79,7 @@ export interface Settings {
   fastingMax: number;
   postMealMax: number;
   targetSource: 'ada_default' | 'doctor';
+  autoAlert?: boolean; // risk agent sends alerts to the doctor automatically (default on)
 }
 
 export interface AppState {

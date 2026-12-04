@@ -4,38 +4,46 @@ import { evaluateFootCheck, OUTCOME_TEXT, SIDES, SYMPTOMS } from '../logic/footC
 import { nowLocal, useChannel } from '../store';
 import { Heatmap, ResultCard } from './Foot';
 import Summary from './Summary';
+import { LEVEL_TEXT } from '../logic/riskAgent';
 
-/** Clinician view. Sees ONLY what the patient chose to send, after consent. Items are listed by date:
- *  the tool does not rank by urgency. Clinical judgement stays with the doctor. */
-export default function DoctorApp() {
+const RANK = { high: 2, moderate: 1, low: 0 } as const;
+
+/** Clinician view: risk-agent alerts (unread, highest risk first) and cases shared by the patient. */
+export default function DoctorApp({ onSwitch }: { onSwitch: () => void }) {
   const [channel, setChannel] = useChannel();
-  const items = doctorVisibleItems(channel);
+  const items = doctorVisibleItems(channel).sort((a, b) =>
+    (a.status === 'sent' ? 0 : 1) - (b.status === 'sent' ? 0 : 1) || (RANK[b.alert?.level ?? 'low'] - RANK[a.alert?.level ?? 'low']) || b.sentAt.localeCompare(a.sentAt));
+  const unreadHigh = items.filter((i) => i.status === 'sent' && i.alert?.level === 'high').length;
   const [openId, setOpenId] = useState<string | null>(null);
   const [text, setText] = useState('');
   const open = items.find((i) => i.id === openId);
   return (
     <div className="app doctor">
       <header className="top no-print">
-        <div className="brand"><span className="logo doc">Dr</span> GlucoFoot · Clinician view <span className="demo-chip">Simulated connection</span></div>
-        <div className="safety">Shared by the patient with consent. Rule outputs are observations from a prototype, not diagnoses; image checks are not clinically validated.</div>
+        <div className="brand"><span className="logo doc">Dr</span> GlucoFoot · Doctor <span className="spacer" /><button className="exit-demo" onClick={onSwitch}>Switch role</button></div>
+        <div className="safety">Alerts are sent automatically by the patient's risk agent; other cases are sent by the patient. Prototype models, not clinically validated.</div>
       </header>
       <main>
         {!open && (
           <section>
             <h2>Inbox</h2>
-            {!channel.consent.granted && <p className="muted">No patient has given sharing consent. Nothing is visible.</p>}
-            {channel.consent.granted && !items.length && <p className="muted">Nothing shared yet. Items appear here live when the patient presses “Send”.</p>}
+            {unreadHigh > 0 && <div className="risk r-high"><b>🚨 {unreadHigh} unread high-risk alert(s)</b></div>}
+            {!items.length && <p className="muted">No alerts or shared cases yet. They appear here live.</p>}
             <ul className="history">
               {items.map((i) => {
                 const o = i.footCheck ? evaluateFootCheck(i.footCheck).outcome : undefined;
                 return (
-                  <li key={i.id} className={`card inbox ${i.status}`} onClick={() => { setOpenId(i.id); setText(''); }}>
+                  <li key={i.id} className={`card inbox ${i.status} ${i.alert ? 'al-' + i.alert.level : ''}`} onClick={() => { setOpenId(i.id); setText(''); }}>
                     <div className="entry-head">
                       {i.status === 'sent' && <span className="dot" aria-label="unread" />}
                       <b>{i.patient}</b>
                       <span className="muted">{i.sentAt.replace('T', ' ')}</span>
                     </div>
-                    <div>{i.type === 'foot_check' ? `Foot check of ${i.footCheck?.date}: tool output “${o && OUTCOME_TEXT[o].title}”` : `7-day summary (to ${i.snapshotTo})`}</div>
+                    {i.alert ? (
+                      <div><span className={`lvl l-${i.alert.level}`}>{LEVEL_TEXT[i.alert.level]} risk</span> 🛡️ Risk agent: {i.alert.signals.map((x) => x.title).join(' · ')}</div>
+                    ) : (
+                      <div>{i.type === 'foot_check' ? `Foot check of ${i.footCheck?.date}: tool output “${o && OUTCOME_TEXT[o].title}”` : `7-day summary (to ${i.snapshotTo})`}</div>
+                    )}
                     {i.note && <div className="small">Patient note: “{i.note}”</div>}
                   </li>
                 );
@@ -51,6 +59,12 @@ export default function DoctorApp() {
               {open.status === 'reviewed' && <span className="tag ok">Reviewed {open.reviewedAt?.replace('T', ' ')}</span>}
             </div>
             <p><b>{open.patient}</b> · sent {open.sentAt.replace('T', ' ')}{open.note && <> · note: “{open.note}”</>}</p>
+            {open.alert && (
+              <div className={`card al-${open.alert.level}`}>
+                <h3>🛡️ Risk agent alert: <span className={`lvl l-${open.alert.level}`}>{LEVEL_TEXT[open.alert.level]}</span></h3>
+                <ul>{open.alert.signals.map((x) => <li key={x.key}><b>[{LEVEL_TEXT[x.level]}] {x.title}.</b> {x.detail}</li>)}</ul>
+              </div>
+            )}
             {open.footCheck && (
               <>
                 <div className="thumbs big">{SIDES.map((s) => open.footCheck!.photos[s] && <Heatmap key={s} photo={open.footCheck!.photos[s]!} cmp={open.footCheck!.comparisons[s]} />)}</div>

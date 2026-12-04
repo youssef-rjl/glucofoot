@@ -5,7 +5,7 @@ import { CONTEXT_LABEL, evaluateMeal, evaluatePatterns, evaluateReading, mealPro
 import { addDays } from '../data/seed';
 import { nowLocal, todayISO, uid } from '../store';
 import { FindingList } from './common';
-import { preMealCheck, PRE_MEAL_DISCLAIMER } from '../logic/preMeal';
+import { MealVerdict } from './MealAI';
 
 interface Props {
   state: AppState;
@@ -114,13 +114,7 @@ function MealForm({ state, update, onDone }: Props & { onDone: () => void }) {
       )}
       {items.length > 0 && <PlateCues meal={draft} />}
       {items.length > 0 && <FindingList findings={evaluateMeal(draft)} />}
-      {items.length > 0 && (
-        <div className="premeal">
-          <h4>Before you eat: compare with my log</h4>
-          <FindingList findings={preMealCheck(draft, state.meals, state.readings, state.settings)} />
-          <p className="muted small">{PRE_MEAL_DISCLAIMER}</p>
-        </div>
-      )}
+      {items.length > 0 && <MealVerdict meal={draft} state={state} onApply={setItems} />}
       <div className="row">
         <button className="primary" disabled={!items.length} onClick={() => { update((s) => ({ ...s, meals: [...s.meals, { ...draft, id: uid() }] })); onDone(); }}>Save meal</button>
         <button onClick={onDone}>Cancel</button>

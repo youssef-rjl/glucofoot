@@ -4,7 +4,7 @@ Status legend: **Satisfied** (implemented and tested by an automated test) · **
 
 "Satisfied" always means *the software behaves as specified*. **None of the rows is clinically validated.**
 
-Run all tests with `npm test` (70 tests, 8 files, all passing).
+Run all tests with `npm test` (79 tests, 9 files, all passing).
 
 | # | Medical function | Acceptance criterion | Proof / test | Status |
 |---|---|---|---|---|
@@ -33,11 +33,12 @@ Run all tests with `npm test` (70 tests, 8 files, all passing).
 | 23 | Clinician feedback | | **None collected.** See questions below | Not satisfied |
 | 24 | Patient usability test | | **None conducted** | Not satisfied |
 | 25 | Arabic / Darija / French interface | | English UI with French/Tunisian food names only | Not satisfied |
-| 26 | "Before you eat" comparison with the user's own history (Axis C) | Meal being composed is classified (low-fibre refined/sugary base vs with fibre); app reports how many similar past meals were followed by a 2 h reading ≥ target, with a contrast class; never says eat / don't eat; <2 similar meals → uncertain | `tests/preMeal.test.ts` (6 tests): seed gives "3 of 3" vs "0 of 4"; untimed reading never used; no prescriptive wording; included in safety-language scan. Browser run confirmed | Satisfied (software); usefulness not evaluated with patients |
-| 27 | Patient-initiated sending to the doctor | Nothing is sent automatically; no urgency is computed; every send shows "this is not an emergency service…" | Browser two-tab run: foot check sent with note → appears in clinician inbox live | Satisfied (prototype) |
-| 28 | Consent and access control (law 2004-63) | No consent → sharing refused and doctor sees nothing; withdrawing consent removes all shared items; doctor sees only items the patient sent, sorted by date (no urgency ranking) | `tests/sharing.test.ts` (6 tests) + browser run (revocation empties the doctor inbox) | Satisfied (prototype) |
-| 29 | Clinician view connected to the patient view | Doctor opens a case (images, heatmap, checklist, rule outputs, or full 7-day summary), marks it reviewed, replies; patient sees "seen by doctor" and the reply | Browser two-tab end-to-end run (8/8 checks) | **Simulated**: the connection is two tabs of one browser (shared storage), not a network service |
-| 30 | Trained foot-image model that detects urgent cases and alerts the doctor | | **Deliberately not built**: urgency detection is autonomous triage and could not be validated; a missed case would falsely reassure the patient that the doctor was alerted. Replaced by rows 27-29 | Not satisfied (by design) |
+| 26 | Meal AI: personalised 2-hour glucose prediction and eat / smaller portion / don't eat verdict (Axis C) | Retrieval memory built only from timed post-meal readings linked to a meal; similar meals retrieved by cosine similarity; prediction blends retrieved readings with a food-level prior scaled by a learnt personal sensitivity; verdict from the user's target | `tests/mealModel.test.ts` (9 tests): the memory excludes the untimed reading; large white couscous retrieves the past couscous meal and predicts ≥180 → "don't eat"; a fibre-rich meal is not "don't eat"; with no history, confidence is low. Browser run: couscous large + soda → 213 mg/dL, "better not eat" | Partial: food priors are approximate and were not fitted on real data; no accuracy measured against real readings |
+| 27 | Meal AI: better options, meals to eat, foods to limit | Counterfactual swaps/portion/removals ranked by predicted drop; suggested Tunisian meals ranked by prediction; only carbohydrate foods can appear in "Limit" | `mealModel.test.ts`: every suggestion lowers the prediction; recommendations sorted; chicken not blamed. Browser: "Replace couscous with couscous d'orge → 194 (-19)", Apply works | Partial (same reasons) |
+| 28 | Risk agent: automatic risk detection | Glucose <54 or >300 → high; <70 or >250 → moderate; skin break → high; redness/swelling with photo change → high; photo change or redness alone → moderate; weekly trends; untimed readings ignored | `tests/riskAgent.test.ts` (6 tests) | Satisfied (software); thresholds not validated by clinicians |
+| 29 | Risk agent: automatic alert to the doctor | Moderate/high signals are sent automatically, once per event (deduplicated), with the foot photos attached; can be turned off in Settings | `riskAgent.test.ts` (dedup + delivery) + browser run: a 48 mg/dL reading and a foot wound each produced a HIGH alert, which appeared live in the doctor inbox | Satisfied (prototype) |
+| 30 | Doctor / patient interfaces, connected | Role chooser on opening; doctor inbox (unread, highest risk first), case view, mark reviewed, reply; patient sees "seen" + reply | `tests/sharing.test.ts` (6 tests) + browser end-to-end run (10/10 steps) | **Simulated** connection: two tabs of one browser sharing storage, not a network service |
+| 31 | Trained image model on real foot photos | | Not done: no licensed diabetic-foot dataset was available offline (the public datasets require a signed agreement or a login). The agent uses the symptom checklist and the photo-comparison heatmap instead | Not satisfied |
 
 ## What was NOT verified (honest limits)
 - No clinical validation of any rule, threshold or image heuristic; no sensitivity or specificity can be claimed.
@@ -48,7 +49,8 @@ Run all tests with `npm test` (70 tests, 8 files, all passing).
 - No interviews with clinicians or patients were conducted. No feedback is reported because none exists.
 - Glucose values are typed manually; no meter or CGM integration.
 - The patient-doctor connection is simulated inside one browser; there is no server, authentication or delivery guarantee. Doctor replies are free text written by a human.
-- The "before you eat" comparison counts the user's own few entries; small numbers are reported as they are and are not a statistical prediction.
+- The Meal AI predictions have no measured accuracy. The food priors are rough estimates, and with only a few days of history the retrieval memory is tiny.
+- The Meal AI gives direct eat / don't eat verdicts, and the risk agent alerts the doctor automatically from fixed thresholds. Both are product choices for this prototype and have not been clinically validated.
 
 ## Questions we would ask clinicians (not yet asked)
 1. Which outputs in the summary would you actually read in a 10-minute consultation? What should we remove?

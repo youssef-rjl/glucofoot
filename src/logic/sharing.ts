@@ -1,6 +1,7 @@
 // Patient -> doctor sharing. The patient decides what to send; nothing is sent automatically and
 // no urgency is computed. Without consent the doctor sees nothing; revoking consent removes everything.
 import type { AppState, FootCheck } from '../types';
+import type { RiskLevel, RiskSignal } from './riskAgent';
 
 export interface Reply {
   at: string;
@@ -9,7 +10,8 @@ export interface Reply {
 
 export interface SharedItem {
   id: string;
-  type: 'foot_check' | 'summary';
+  type: 'foot_check' | 'summary' | 'alert';
+  alert?: { level: RiskLevel; signals: RiskSignal[] };
   sentAt: string;
   patient: string;
   note?: string;
@@ -42,9 +44,18 @@ export function share(c: Channel, item: SharedItem): Channel {
   return { ...c, items: [...c.items, item] };
 }
 
+/** Agent alerts are always delivered; patient-sent items require consent. Newest first. */
 export function doctorVisibleItems(c: Channel): SharedItem[] {
-  if (!c.consent.granted) return [];
-  return [...c.items].sort((a, b) => b.sentAt.localeCompare(a.sentAt)); // by date only: no urgency ranking
+  return c.items.filter((i) => i.type === 'alert' || c.consent.granted).sort((a, b) => b.sentAt.localeCompare(a.sentAt));
+}
+
+/** Risk agent action: append one alert for the new signals (no consent check: auto-alert is on by design). */
+export function pushAlert(c: Channel, item: SharedItem): Channel {
+  return { ...c, items: [...c.items, item] };
+}
+
+export function sentSignalKeys(c: Channel): Set<string> {
+  return new Set(c.items.flatMap((i) => i.alert?.signals.map((s) => s.key) ?? []));
 }
 
 export function markReviewed(c: Channel, id: string, at: string): Channel {

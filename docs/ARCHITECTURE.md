@@ -54,11 +54,21 @@ flowchart LR
 
 There is no "normal", "healthy" or risk grade at any level.
 
-## 3b. Patient ↔ doctor connection (simulated)
-- The patient presses **Send** on a foot check or a 7-day summary, after giving consent once. A frozen copy (only the chosen period) goes into a shared channel ([src/logic/sharing.ts](../src/logic/sharing.ts)).
-- The clinician view (`?role=doctor`, [DoctorApp.tsx](../src/components/DoctorApp.tsx)) reads that channel only. It lists items **by date, never by computed urgency**. The doctor can mark an item reviewed and write a reply.
-- In this prototype the channel is browser storage shared by two tabs, kept in sync live by the `storage` event. **In production** it would be an authorised tele-expertise platform (decree 2022-318) with authentication, encryption, audit log and delivery status.
-- **Why no automatic urgent alert:** deciding urgency from a photo is autonomous triage. An unvalidated model could also miss a case while the patient believes the doctor was alerted. The patient decides to send, and every send screen states that this is not an emergency service.
+## 3b. Meal AI (local, no API)
+[src/logic/mealModel.ts](../src/logic/mealModel.ts)
+1. **Retrieval memory (RAG over the user's history):** each past meal with a linked, timed 2-hour reading becomes a (meal vector, measured glucose) pair. The meal vector holds portion-weighted food and food-group features.
+2. **Retrieve:** the top 3 past meals by cosine similarity (≥ 0.35).
+3. **Prior model:** food-level glucose-rise estimates × portion, minus fibre damping, × a **personal sensitivity** learnt from the history (median observed/expected rise), added to the user's usual pre-meal level.
+4. **Blend:** prediction = w × (similarity-weighted mean of the retrieved readings) + (1 − w) × prior, where w = Σsim / (Σsim + 1), capped at 0.75.
+5. **Decide:** below target − 20 → *eat*; below target → *smaller portion*; otherwise *don't eat*. A counterfactual search (swap / reduce / add vegetables / remove sugary drink) ranks the best changes. Template Tunisian meals are ranked to fill "Suggested for you".
+
+## 3c. Risk agent
+[src/logic/riskAgent.ts](../src/logic/riskAgent.ts). It runs after every data change: observe → detect signals (glucose <54 / <70 / >250 / >300, foot wound, redness or swelling, photo change, weekly trends) → score (low / moderate / high) → act. Moderate and high signals are sent automatically to the doctor inbox, once per event, with the foot photos attached. It can be turned off in Settings.
+
+## 3d. Patient ↔ doctor connection (simulated)
+- On opening, the user chooses **Patient** or **Doctor**.
+- Doctor inbox: risk-agent alerts and cases sent by the patient, unread and highest risk first. The doctor can open a case, mark it reviewed and reply; the patient sees "seen" and the reply.
+- In this prototype the connection is browser storage shared by two tabs, kept in sync live by the `storage` event. **In production** it would be an authorised tele-expertise platform (decree 2022-318) with authentication, encryption, audit log and delivery status.
 
 ## 4. Data protection and access (Tunisian law 2004-63; telemedicine decree 2022-318)
 
